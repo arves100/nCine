@@ -28,9 +28,11 @@ const int IInputManager::MaxNumJoysticks = 16;
 const unsigned short int IInputManager::MaxVibrationValue = 0xFFFF;
 
 TouchEvent SdlInputManager::touchEvent_;
+#ifndef NCINE_WITH_MULTI_MOUSE
 SdlMouseState SdlInputManager::mouseState_;
 MouseEvent SdlInputManager::mouseEvent_;
 SdlScrollEvent SdlInputManager::scrollEvent_;
+#endif
 SdlKeyboardState SdlInputManager::keyboardState_;
 KeyboardEvent SdlInputManager::keyboardEvent_;
 TextInputEvent SdlInputManager::textInputEvent_;
@@ -44,6 +46,7 @@ JoyConnectionEvent SdlInputManager::joyConnectionEvent_;
 
 char SdlInputManager::joyGuidString_[33];
 
+#ifndef NCINE_WITH_MULTI_MOUSE
 namespace {
 
 	MouseButton sdlToNcineMouseButton(int button)
@@ -112,6 +115,7 @@ void SdlMouseState::copyButtonStateToPrev()
 	buttons_[prevStateIndex] = buttons_[currentStateIndex_];
 	currentStateIndex_ = prevStateIndex;
 }
+#endif
 
 ///////////////////////////////////////////////////////////
 // SdlKeyboardState
@@ -268,6 +272,11 @@ SdlInputManager::SdlInputManager()
 #ifdef WITH_NUKLEAR
 	NuklearSdlInput::init(SdlGfxDevice::windowHandle());
 #endif
+
+#ifdef NCINE_WITH_MULTI_MOUSE
+	bool init = manyMouseEvent_.init();
+	FATAL_ASSERT_MSG(init, "ManyMouse is not initialized");
+#endif
 }
 
 SdlInputManager::~SdlInputManager()
@@ -291,6 +300,10 @@ SdlInputManager::~SdlInputManager()
 	}
 
 	SDL_QuitSubSystem(SDL_INIT_JOYSTICK);
+
+#ifdef NCINE_WITH_MULTI_MOUSE
+	manyMouseEvent_.shutdown();
+#endif
 }
 
 ///////////////////////////////////////////////////////////
@@ -309,7 +322,11 @@ bool SdlInputManager::shouldQuitOnRequest()
 
 void SdlInputManager::copyButtonStatesToPrev()
 {
+#ifndef NCINE_WITH_MULTI_MOUSE
 	mouseState_.copyButtonStateToPrev();
+#else
+	manyMouseEvent_.copyButtonStateToPrev();
+#endif
 	keyboardState_.copyKeyStateToPrev();
 
 	for (unsigned int joyId = 0; joyId < MaxNumJoysticks; joyId++)
@@ -348,6 +365,7 @@ void SdlInputManager::parseEvent(const SDL_Event &event)
 		case SDL_TEXTINPUT:
 			nctl::strncpy(textInputEvent_.text, event.text.text, 4);
 			break;
+#ifndef NCINE_WITH_MULTI_MOUSE
 		case SDL_MOUSEBUTTONDOWN:
 		case SDL_MOUSEBUTTONUP:
 			mouseEvent_.x = event.button.x;
@@ -371,6 +389,7 @@ void SdlInputManager::parseEvent(const SDL_Event &event)
 			scrollEvent_.x = static_cast<float>(event.wheel.x);
 			scrollEvent_.y = static_cast<float>(event.wheel.y);
 			break;
+#endif
 		case SDL_JOYBUTTONDOWN:
 		case SDL_JOYBUTTONUP:
 			joyButtonEvent_.joyId = joyInstanceIdToDeviceIndex(event.jbutton.which);
@@ -431,6 +450,7 @@ void SdlInputManager::parseEvent(const SDL_Event &event)
 		case SDL_TEXTINPUT:
 			inputEventHandler_->onTextInput(textInputEvent_);
 			break;
+#ifndef NCINE_WITH_MULTI_MOUSE
 		case SDL_MOUSEBUTTONDOWN:
 			inputEventHandler_->onMouseButtonPressed(mouseEvent_);
 			break;
@@ -443,6 +463,7 @@ void SdlInputManager::parseEvent(const SDL_Event &event)
 		case SDL_MOUSEWHEEL:
 			inputEventHandler_->onScrollInput(scrollEvent_);
 			break;
+#endif
 		case SDL_JOYBUTTONDOWN:
 			joyMapping_.onJoyButtonPressed(joyButtonEvent_);
 			inputEventHandler_->onJoyButtonPressed(joyButtonEvent_);
@@ -483,11 +504,28 @@ void SdlInputManager::parseEvent(const SDL_Event &event)
 	}
 }
 
+#ifndef NCINE_WITH_MULTI_MOUSE
 const MouseState &SdlInputManager::mouseState() const
 {
 	mouseState_.buttons_[mouseState_.currentStateIndex_] = SDL_GetMouseState(&mouseState_.x, &mouseState_.y);
 	return mouseState_;
 }
+#else
+const MouseState &SdlInputManager::mouseState(int mouseId) const
+{
+	return manyMouseEvent_.mouseState(mouseId);
+}
+/// Returns `true` if the specified mouse is connected
+bool SdlInputManager::isMousePresent(int mouseId) const
+{
+	return manyMouseEvent_.isMousePresent(mouseId);
+}
+/// Returns the name of the specified mouse
+const char *SdlInputManager::mouseName(int mouseId) const
+{
+	return manyMouseEvent_.mouseName(mouseId);
+}
+#endif
 
 bool SdlInputManager::isJoyPresent(int joyId) const
 {
@@ -684,5 +722,9 @@ int SdlInputManager::joyInstanceIdToDeviceIndex(int32_t instanceId)
 	}
 	return deviceIndex;
 }
+
+#ifdef NCINE_WITH_MULTI_MOUSE
+ManyMouseInputManager SdlInputManager::manyMouseEvent_ = ManyMouseInputManager();
+#endif
 
 }

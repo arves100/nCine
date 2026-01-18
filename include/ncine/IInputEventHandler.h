@@ -41,6 +41,13 @@ class DLL_PUBLIC IInputEventHandler
 	/// Callback function called every time a scroll input occurs (mouse wheel, touchpad gesture, etc.)
 	inline virtual void onScrollInput(const ScrollEvent &event) {}
 
+	#if NCINE_WITH_MULTI_MOUSE
+	/// Callback function called every time a mouse is connected
+	inline virtual void onMouseConnected(const MouseConnectionEvent &event) {}
+	/// Callback function called every time a mouse is disconnected
+	inline virtual void onMouseDisconnected(const MouseConnectionEvent &event) {}
+	#endif
+
 	/// Callback function called every time a joystick button is pressed
 	inline virtual void onJoyButtonPressed(const JoyButtonEvent &event) {}
 	/// Callback function called every time a joystick button is released

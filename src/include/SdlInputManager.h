@@ -4,6 +4,10 @@
 #include "IInputManager.h"
 #include <nctl/StaticArray.h>
 
+#ifdef NCINE_WITH_MULTI_MOUSE
+#include "ManyMouseInputManager.h"
+#endif
+
 typedef struct _SDL_Joystick SDL_Joystick;
 union SDL_Event;
 
@@ -19,6 +23,7 @@ class SdlKeys
 	static int enumToScancode(KeySym keysym);
 };
 
+#ifndef NCINE_WITH_MULTI_MOUSE
 /// Information about SDL mouse state
 class SdlMouseState : public MouseState
 {
@@ -46,6 +51,7 @@ class SdlScrollEvent : public ScrollEvent
 
 	friend class SdlInputManager;
 };
+#endif
 
 /// Information about SDL keyboard state
 class SdlKeyboardState : public KeyboardState
@@ -108,7 +114,15 @@ class SdlInputManager : public IInputManager
 	static void copyButtonStatesToPrev();
 	static void parseEvent(const SDL_Event &event);
 
+#ifdef NCINE_WITH_MULTI_MOUSE
+	const MouseState &mouseState(int mouseId) const override;
+	/// Returns `true` if the specified mouse is connected
+	bool isMousePresent(int mouseId) const override;
+	/// Returns the name of the specified mouse
+	const char *mouseName(int mouseId) const override;
+#else
 	const MouseState &mouseState() const override;
+#endif
 	inline const KeyboardState &keyboardState() const override { return keyboardState_; }
 
 	bool isJoyPresent(int joyId) const override;
@@ -124,13 +138,24 @@ class SdlInputManager : public IInputManager
 
 	void setMouseCursorMode(MouseCursorMode mode) override;
 
+#ifdef NCINE_WITH_MULTI_MOUSE
+	static inline void poolMultiMouse()
+	{
+		manyMouseEvent_.pool();
+	}
+#endif
+
   private:
 	static const int MaxNumJoysticks = 16;
 
 	static TouchEvent touchEvent_;
+#ifndef NCINE_WITH_MULTI_MOUSE
 	static SdlMouseState mouseState_;
 	static MouseEvent mouseEvent_;
 	static SdlScrollEvent scrollEvent_;
+#else
+	static ManyMouseInputManager manyMouseEvent_;
+#endif
 	static SdlKeyboardState keyboardState_;
 	static KeyboardEvent keyboardEvent_;
 	static TextInputEvent textInputEvent_;

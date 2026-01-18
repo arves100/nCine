@@ -63,9 +63,9 @@ elseif(SDL2_FOUND AND NCINE_PREFERRED_BACKEND STREQUAL "SDL2")
 		${NCINE_ROOT}/src/include/SdlGfxDevice.h
 	)
 	list(APPEND SOURCES
+		${NCINE_ROOT}/src/graphics/SdlGfxDevice.cpp
 		${NCINE_ROOT}/src/input/SdlInputManager.cpp
 		${NCINE_ROOT}/src/input/SdlKeys.cpp
-		${NCINE_ROOT}/src/graphics/SdlGfxDevice.cpp
 	)
 elseif(Qt5_FOUND AND NCINE_PREFERRED_BACKEND STREQUAL "QT5")
 	target_compile_definitions(ncine PRIVATE "WITH_QT5")
@@ -621,4 +621,16 @@ if(ANDROID)
 	)
 else()
 	list(APPEND SOURCES ${NCINE_ROOT}/src/PCApplication.cpp)
+endif()
+
+if (MANYMOUSE_FOUND AND NCINE_WITH_MULTI_MOUSE)
+	target_compile_definitions(ncine PRIVATE "WITH_MANYMOUSE")
+	target_link_libraries(ncine PRIVATE Manymouse::Manymouse)
+
+	list(APPEND PRIVATE_HEADERS
+		${NCINE_ROOT}/src/include/ManyMouseInputManager.h
+	)
+	list(APPEND SOURCES
+		${NCINE_ROOT}/src/input/ManyMouseInputManager.cpp
+	)
 endif()

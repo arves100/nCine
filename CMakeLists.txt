@@ -41,6 +41,13 @@ elseif(GLFW_FOUND AND NOT SDL2_FOUND AND NCINE_PREFERRED_BACKEND STREQUAL "SDL2"
 	message(WARNING "Using GLFW as backend because SDL2 cannot be found")
 endif()
 
+if(NCINE_WITH_MULTI_MOUSE)
+	if (NOT MANYMOUSE_FOUND)
+		message(WARNING "Disabling multi-mouse as ManyMouse cannot be found")
+		set(NCINE_WITH_MULTI_MOUSE FALSE)
+	endif()
+endif()
+
 if(NCINE_DYNAMIC_LIBRARY)
 	add_library(ncine SHARED)
 else()
@@ -102,6 +109,10 @@ if(NCINE_WITH_TRACY)
 	target_include_directories(ncine
 		PUBLIC $<BUILD_INTERFACE:${TRACY_INCLUDE_ONLY_DIR}/tracy>
 		PUBLIC $<INSTALL_INTERFACE:include/tracy>)
+endif()
+if(NCINE_WITH_MULTI_MOUSE)
+	target_compile_definitions(ncine
+		PUBLIC -DNCINE_WITH_MULTI_MOUSE)
 endif()
 target_include_directories(ncine
 	INTERFACE $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>

@@ -166,6 +166,9 @@ elseif(NOT ANDROID) # GCC and LLVM
 			find_package(Lua)
 		endif()
 	endif()
+	if(NCINE_WITH_MULTI_MOUSE)
+		find_package(ManyMouse)
+	endif()
 endif()
 
 if(NOT ANDROID AND NOT EMSCRIPTEN AND
@@ -371,6 +374,14 @@ elseif(MSVC)
 			INTERFACE_INCLUDE_DIRECTORIES "${EXTERNAL_MSVC_DIR}/include")
 		set(LUA_FOUND 1)
 	endif()
+
+	if (NCINE_WITH_MANYMOUSE AND EXISTS ${MSVC_LIBDIR}/manymouse.lib)
+		add_library(Manymouse::Manymouse SHARED IMPORTED)
+		set_target_properties(Manymouse::Manymouse PROPERTIES
+				IMPORTED_IMPLIB ${MSVC_LIBDIR}/manymouse.lib
+				INTERFACE_INCLUDE_DIRECTORIES "${EXTERNAL_MSVC_DIR}/include")
+		set(MANYMOUSE_FOUND 1)
+	endif()
 elseif(MINGW OR MSYS)
 	function(set_msys_dll PREFIX DLL_NAMES)
 		set(FOUND FALSE)
@@ -524,6 +535,16 @@ elseif(MINGW OR MSYS)
 		endif()
 	endif()
 
+	if (MANYMOUSE_FOUND)
+		set_msys_dll(VORBIS "libmanymouse;manymouse")
+		add_library(Manymouse::Manymouse SHARED IMPORTED)
+		set_target_properties(Manymouse::Manymouse PROPERTIES
+				IMPORTED_IMPLIB ${MANYMOUSE_LIBRARY}
+				IMPORTED_LOCATION ${MANYMOUSE_DLL_LIBRARY}
+				INTERFACE_INCLUDE_DIRECTORIES ${MANYMOUSE_INCLUDE_DIR}
+		)
+	endif()
+
 	if(LUA_FOUND)
 		set_msys_dll(LUA "liblua54;lua54")
 		add_library(Lua::Lua SHARED IMPORTED)
@@ -630,6 +651,14 @@ else() # GCC and LLVM
 			INTERFACE_INCLUDE_DIRECTORIES ${LUA_INCLUDE_DIR})
 	endif()
 
+	if (MANYMOUSE_FOUND)
+		add_library(Manymouse::Manymouse SHARED IMPORTED)
+		set_target_properties(Manymouse::Manymouse PROPERTIES
+			IMPORTED_LOCATION ${MANYMOUSE_LIBRARY}
+			INTERFACE_INCLUDE_DIRECTORIES ${MANYMOUSE_INCLUDE_DIR}
+		)
+	endif()
+
 	if(APPLE)
 		function(split_extra_frameworks PREFIX LIBRARIES)
 			foreach(LIBRARY ${LIBRARIES})
@@ -697,6 +726,11 @@ else() # GCC and LLVM
 		if(LUA_FOUND)
 			set_target_properties(Lua::Lua PROPERTIES
 				IMPORTED_LOCATION ${LUA_LIBRARY}/lua)
+		endif()
+
+		if(MANYMOUSE_FOUND)
+			set_target_properties(Manymouse::Manymouse PROPERTIES
+					IMPORTED_LOCATION ${MANYMOUSE_LIBRARY}/mm)
 		endif()
 	endif()
 endif()

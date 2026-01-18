@@ -26,6 +26,10 @@ class DLL_PUBLIC IInputManager
 		DISABLED
 	};
 
+#if NCINE_WITH_MULTI_MOUSE
+	static constexpr int MaxNumMice = 2;
+#endif
+
 	static const int MaxNumJoysticks;
 	static const short int MaxAxisValue = 32767;
 	/// The maximum vibration value supported by the backend
@@ -45,7 +49,15 @@ class DLL_PUBLIC IInputManager
 	static void setHandler(IInputEventHandler *inputEventHandler);
 
 	/// Returns current mouse state
+#if NCINE_WITH_MULTI_MOUSE
+	virtual const MouseState &mouseState(int mouseId) const = 0;
+	/// Returns `true` if the specified mouse is connected
+	virtual bool isMousePresent(int mouseId) const = 0;
+	/// Returns the name of the specified mouse
+	virtual const char *mouseName(int mouseId) const = 0;
+#else
 	virtual const MouseState &mouseState() const = 0;
+#endif
 	/// Returns current keyboard state
 	virtual const KeyboardState &keyboardState() const = 0;
 

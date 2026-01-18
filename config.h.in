@@ -36,4 +36,6 @@
 
 #cmakedefine01 NCINE_WITH_CRASHPAD
 
+#cmakedefine01 NCINE_WITH_MULTI_MOUSE
+
 #endif

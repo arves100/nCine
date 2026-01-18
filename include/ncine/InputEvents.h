@@ -65,6 +65,9 @@ enum class MouseButton : short int
 class DLL_PUBLIC MouseState
 {
   public:
+#if NCINE_WITH_MULTI_MOUSE
+	int mouseId;
+#endif
 	/// Pointer position on the X axis
 	int x;
 	/// Pointer position on the Y axis
@@ -85,6 +88,9 @@ class DLL_PUBLIC MouseState
 class DLL_PUBLIC MouseEvent
 {
   public:
+#if NCINE_WITH_MULTI_MOUSE
+	int mouseId;
+#endif
 	/// Pointer position on the X axis
 	int x;
 	/// Pointer position on the Y axis
@@ -92,6 +98,17 @@ class DLL_PUBLIC MouseEvent
 	/// The button that has been pressed or released
 	MouseButton button;
 };
+
+#if NCINE_WITH_MULTI_MOUSE
+/// Information about a mouse connection event
+class DLL_PUBLIC MouseConnectionEvent
+{
+public:
+	/// Mouse id
+	int mouseId;
+};
+#endif
+
 
 /// Information about a scroll event (mouse wheel, touchpad gesture, etc.)
 class DLL_PUBLIC ScrollEvent

@@ -177,6 +177,10 @@ void PCApplication::processEvents()
 	NuklearSdlInput::inputBegin();
 	#endif
 
+	#ifdef NCINE_WITH_MULTI_MOUSE
+	SdlInputManager::poolMultiMouse();
+	#endif
+
 	while (SDL_PollEvent(&event))
 	{
 		switch (event.type)

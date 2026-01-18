@@ -16,6 +16,11 @@ class LuaIInputManager
 	static int mouseState(lua_State *L);
 	static int keyboardState(lua_State *L);
 
+#ifdef NCINE_WITH_MULTI_MOUSE
+	static int isMousePresent(lua_State *L);
+	static int mouseName(lua_State *L);
+#endif
+
 	static int isJoyPresent(lua_State *L);
 	static int joyName(lua_State *L);
 	static int joyGuid(lua_State *L);

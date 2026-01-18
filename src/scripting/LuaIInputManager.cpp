@@ -123,10 +123,37 @@ void LuaIInputManager::exposeConstants(lua_State *L)
 
 int LuaIInputManager::mouseState(lua_State *L)
 {
+#ifdef NCINE_WITH_MULTI_MOUSE
+	const int mouseId = LuaUtils::retrieve<int32_t>(L, -1);
+	MouseState *mouseState = const_cast<MouseState *>(&theApplication().inputManager().mouseState(mouseId));
+#else
 	MouseState *mouseState = const_cast<MouseState *>(&theApplication().inputManager().mouseState());
+#endif
 	LuaUntrackedUserData<MouseState>::push(L, mouseState);
 	return 1;
 }
+
+#ifdef NCINE_WITH_MULTI_MOUSE
+int LuaIInputManager::isMousePresent(lua_State *L)
+{
+	const int mouseId = LuaUtils::retrieve<int32_t>(L, -1);
+
+	const bool isMousePresent = theApplication().inputManager().isMousePresent(mouseId);
+	LuaUtils::push(L, isMousePresent);
+
+	return 1;
+}
+
+int LuaIInputManager::mouseName(lua_State *L)
+{
+	const int mouseId = LuaUtils::retrieve<int32_t>(L, -1);
+
+	const char *mouseName = theApplication().inputManager().mouseName(mouseId);
+	LuaUtils::push(L, mouseName);
+
+	return 1;
+}
+#endif
 
 int LuaIInputManager::keyboardState(lua_State *L)
 {

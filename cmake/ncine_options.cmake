@@ -10,6 +10,7 @@ option(NCINE_IMPLEMENTATION_DOCUMENTATION "Include implementation classes in the
 option(NCINE_EMBED_SHADERS "Export shader files to C strings to be included in engine sources" ON)
 option(NCINE_BUILD_ANDROID "Build the Android version of the engine" OFF)
 option(NCINE_STRIP_BINARIES "Enable symbols stripping from libraries and executables when in release" OFF)
+option(NCINE_WITH_MULTI_MOUSE "Enable multi-mouse support in nCine interface" ON)
 
 set(NCINE_PREFERRED_BACKEND "GLFW" CACHE STRING "Specify the preferred backend on desktop")
 set_property(CACHE NCINE_PREFERRED_BACKEND PROPERTY STRINGS "GLFW;SDL2;QT5")

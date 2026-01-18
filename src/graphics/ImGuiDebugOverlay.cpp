@@ -1080,6 +1080,61 @@ void ImGuiDebugOverlay::guiInputState()
 			ImGui::TreePop();
 		}
 
+#ifdef NCINE_WITH_MULTI_MOUSE
+		unsigned int numConnectedMouse = 0;
+		for (int mouseId = 0; mouseId < IInputManager::MaxNumMice; mouseId++)
+		{
+			if (input.isMousePresent(mouseId))
+				numConnectedMouse++;
+		}
+		if (ImGui::TreeNode("Mouse"))
+		{
+			ImGui::Text("Cursor Mode: %s", mouseCursorModeToString(input.mouseCursorMode()));
+
+			if (numConnectedMouse > 0)
+			{
+				widgetName_.format("%d Mice", numConnectedMouse);
+				if (ImGui::TreeNode(widgetName_.data()))
+				{
+					for (int mouseId = 0; mouseId < IInputManager::MaxNumMice; mouseId++)
+					{
+						if (input.isMousePresent(mouseId) == false)
+							continue;
+
+						widgetName_.format("Mouse %d", mouseId);
+						if (ImGui::TreeNode(widgetName_.data()))
+						{
+							const MouseState &mouseState = input.mouseState(mouseId);
+							ImGui::Text("Position: %d, %d", mouseState.x, mouseState.y);
+
+							const char *mouseName = input.mouseName(mouseId);
+							ImGui::Text("Mouse name: %s", mouseName);
+
+							nctl::String downMouseButtons(32);
+							if (mouseState.isButtonDown(MouseButton::LEFT))
+								downMouseButtons.append("left ");
+							if (mouseState.isButtonDown(MouseButton::RIGHT))
+								downMouseButtons.append("right ");
+							if (mouseState.isButtonDown(MouseButton::MIDDLE))
+								downMouseButtons.append("middle ");
+							if (mouseState.isButtonDown(MouseButton::FOURTH))
+								downMouseButtons.append("fourth ");
+							if (mouseState.isButtonDown(MouseButton::FIFTH))
+								downMouseButtons.append("fifth");
+							ImGui::Text("Pressed down buttons: %s", downMouseButtons.data());
+							ImGui::TreePop();
+						}
+					}
+
+					ImGui::TreePop();
+				}
+			}
+			else
+				ImGui::TextUnformatted("No mice connected");
+
+			ImGui::TreePop();
+		}
+#else
 		if (ImGui::TreeNode("Mouse"))
 		{
 			ImGui::Text("Cursor Mode: %s", mouseCursorModeToString(input.mouseCursorMode()));
@@ -1101,7 +1156,7 @@ void ImGuiDebugOverlay::guiInputState()
 			ImGui::Text("Pressed down buttons: %s", downMouseButtons.data());
 			ImGui::TreePop();
 		}
-
+#endif
 		unsigned int numConnectedJoysticks = 0;
 		for (int joyId = 0; joyId < IInputManager::MaxNumJoysticks; joyId++)
 		{
